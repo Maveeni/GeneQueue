@@ -24,7 +24,7 @@ Clinical lab and genomics teams frequently track diagnostic cases inside Jira or
 6. **Rovo Clinical Ops Assistant:** Context-aware agent powered by `get-lab-variances`, `list-critical-cases`, and `escalate-case` (with human confirmation).
 
 ## 6. Judge & Video Walkthrough Flow (5-Step Demo)
-1. **Attach & Auto-Sort (`LAB-1`):** Open `LAB-1` with `patient_001_critical.csv` attached and open **MedTriage Ops** → Critical markers (`BRCA1 c.68_69delAG`, `Potassium 6.4`, `Hemoglobin 6.2`) pin to the top in red.
+1. **Attach & Auto-Sort (`LAB-1`):** Open `LAB-1` with `patient_001_critical.csv` attached and open **MedTriage Ops** → Critical markers (`Potassium 6.4`, `Hemoglobin 6.2`) pin to the top in red, followed by Abnormal markers (`BRCA1 c.68_69delAG`, `MTHFR_C677T C/T`, `Glucose 138`) in yellow.
 2. **PII Unmask & Audit Trail (`LAB-1`):** Click **Unmask Patient ID** (`PT-****-001` → `PT-2026-001`), then open the **Audit** tab to inspect timestamped parse and unmask logs.
 3. **Multi-Sample Comparison (`LAB-2`):** Open `LAB-2` (`PT-2026-004` samples `SMP-01` through `SMP-03`) and click **Compare** → highlights markers that shifted from Normal → Abnormal → Critical.
 4. **PII-Safe Escalation (`LAB-1`):** Click **Escalate** and select a reviewing physician → Jira sets Priority to `High`, adds `critical-result`, logs the action, and posts a PII-safe comment.
