@@ -10,7 +10,11 @@ import { escalateCase, getLabVariances, listCriticalCases, maskPatientId } from 
 import { jira, reply } from './stubs/forge-api.mjs';
 import { store } from './stubs/forge-kvs.mjs';
 
-const context = { accountId: '712020:caller' };
+// The shape Forge passes to a Rovo action (not the resolver shape).
+const context = {
+  principal: { accountId: '712020:caller' },
+  installContext: 'ari:cloud:jira::site/test',
+};
 
 const row = (marker, status, value, extra = {}) => ({
   patientId: 'PT-0000-001',
@@ -228,7 +232,7 @@ describe('escalateCase', () => {
     });
 
     const comment = JSON.parse(jira.calls.find((call) => call.path.endsWith('/comment')).body);
-    assert.equal(comment.body.content[0].content[0].attrs.id, context.accountId);
+    assert.equal(comment.body.content[0].content[0].attrs.id, context.principal.accountId);
     assert.equal(
       comment.body.content[1].content[0].text,
       'Reason: Escalated via Rovo after user confirmation'
@@ -239,11 +243,24 @@ describe('escalateCase', () => {
     assert.equal(store.get(audit[0]).action, 'escalate');
   });
 
-  it('changes nothing without a signed-in user', async () => {
-    const result = await escalateCase({ issueKey: 'LAB-1' }, {});
+  it('records the caller from context.principal in the audit trail', async () => {
+    await escalateCase({ issueKey: 'LAB-1' }, context);
+
+    const audit = [...store.entries()].find(([key]) => key.startsWith('audit:LAB-1:'));
+    assert.equal(audit[1].accountId, '712020:caller');
+  });
+
+  it('changes nothing without a signed-in user, and logs only the field name', async (t) => {
+    const warn = t.mock.method(console, 'warn', () => {});
+    // An ID anywhere other than context.principal must not be trusted.
+    const payload = { issueKey: 'LAB-1', accountId: 'someone-else' };
+    const result = await escalateCase(payload, { accountId: 'someone-else' });
 
     assert.equal(result.error.code, 'INVALID_INPUT');
     assert.equal(jira.calls.length, 0);
+    const logged = warn.mock.calls.map((call) => call.arguments.join(' '));
+    assert.ok(logged.includes('[escalateCase] rejected field: accountId'));
+    assert.equal(logged.join().includes('someone-else'), false);
   });
 
   it('changes nothing when the issue is not parsed', async () => {

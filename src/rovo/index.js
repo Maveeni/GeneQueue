@@ -4,7 +4,8 @@
  * A Rovo action is a plain function that receives (payload, context):
  *   payload          the action's inputs, plus payload.context when the user is
  *                    looking at a Jira issue or project
- *   context          who is calling: context.accountId
+ *   context          who is calling: context.principal.accountId
+ *                    (resolvers get context.accountId instead)
  *
  * Whatever a function returns is read by the AI agent and repeated to the user.
  * So nothing returned here may contain a patient ID, a name or a raw lab value.
@@ -88,9 +89,33 @@ function readIssueKey(payload) {
   return issueKey;
 }
 
+// Which input an error message is about. Only the field name is ever logged.
+const FIELD_IN_MESSAGE = [
+  ['issueKey', /issueKey/],
+  ['projectKey', /projectKey/],
+  ['accountId', /signed in/],
+  ['reviewerAccountId', /reviewer/i],
+  ['reason', /reason/i],
+];
+
+/** Logs which input was rejected, without logging what was in it. */
+function logRejectedField(name, error) {
+  if (error.code === 'INVALID_INPUT' || error.code === 'UNSAFE_REASON') {
+    const field = FIELD_IN_MESSAGE.find(([, pattern]) => pattern.test(error.message))?.[0];
+    console.warn(`[${name}] rejected field: ${field ?? 'unknown'}`);
+  }
+}
+
 /** Gives an action the same error handling as our resolvers. */
 const rovoAction = (name, fn) => (payload, context) =>
-  safeResolver(name, fn)({ payload, context });
+  safeResolver(name, async (request) => {
+    try {
+      return await fn(request);
+    } catch (error) {
+      logRejectedField(name, error);
+      throw error;
+    }
+  })({ payload, context });
 
 export const getLabVariances = rovoAction('getLabVariances', async ({ payload }) => {
   const issueKey = readIssueKey(payload);
@@ -157,8 +182,9 @@ export const escalateCase = rovoAction('escalateCase', async ({ payload, context
   const issueKey = readIssueKey(payload);
   // The reviewer is whoever is chatting with the agent. That ID comes from Forge,
   // never from the agent's inputs.
+  const accountId = context?.principal?.accountId;
   return escalateStoredCase({
-    payload: { issueKey, reviewerAccountId: context?.accountId, reason: ESCALATION_REASON },
-    context,
+    payload: { issueKey, reviewerAccountId: accountId, reason: ESCALATION_REASON },
+    context: { accountId },
   });
 });
