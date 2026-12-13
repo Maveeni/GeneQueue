@@ -15,6 +15,7 @@
 import { escalateCase as escalateStoredCase, getCase } from '../resolvers/cases';
 import { AppError, safeResolver } from '../resolvers/errors';
 import { searchIssues } from '../resolvers/jira';
+import { listPatientIds } from '../resolvers/storage';
 
 const DEFAULT_PROJECT_KEY = 'LAB';
 const ESCALATION_REASON = 'Escalated via Rovo after user confirmation';
@@ -23,8 +24,9 @@ const MAX_LISTED_CASES = 50;
 const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]+-[0-9]+$/;
 // The project key goes into a JQL query, so only real key characters are allowed.
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]{1,9}$/;
-// Text shaped like one of our patient IDs, such as PT-0000-001.
-const PATIENT_ID_IN_TEXT = /\bPT-[0-9]{4}-[0-9]{3,}\b/gi;
+// Text shaped like the patient IDs in docs/schema.md and sample-data/, such as
+// P-001 or PT-2026-001. This catches patients whose lab file was never parsed.
+const PATIENT_ID_SHAPE = 'PT?(?:-[0-9]{3,})+';
 
 /** Lower number = more urgent. Normal rows are not listed. */
 const URGENCY = { Critical: 0, Abnormal: 1 };
@@ -34,6 +36,22 @@ export function maskPatientId(patientId) {
   const match = /^([A-Za-z]+-)(.+)(.{3})$/.exec(String(patientId));
   // An ID in any other shape is hidden completely.
   return match ? `${match[1]}${match[2].replace(/[A-Za-z0-9]/g, '*')}${match[3]}` : '****';
+}
+
+/**
+ * Masks patient IDs inside free text. IDs we have stored are matched exactly,
+ * whatever their format; the shape above covers the rest.
+ */
+function maskPatientIdsInText(text, knownIds) {
+  const known = [...knownIds]
+    // Longest first, so an ID is not cut short by another that starts the same way.
+    .sort((a, b) => b.length - a.length)
+    .map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(
+    `(?<![A-Za-z0-9])(?:${[...known, PATIENT_ID_SHAPE].join('|')})(?![A-Za-z0-9])`,
+    'gi'
+  );
+  return text.replace(pattern, maskPatientId);
 }
 
 /** Says which way a marker is off, without revealing the value itself. */
@@ -121,13 +139,16 @@ export const listCriticalCases = rovoAction('listCriticalCases', async ({ payloa
     MAX_LISTED_CASES
   );
 
+  // If this fails, the action fails: better no list than an unmasked one.
+  const knownIds = await listPatientIds();
+
   return {
     projectKey,
     count: issues.length,
     issues: issues.map((issue) => ({
       key: issue.key,
       // People type summaries by hand, so hide anything shaped like a patient ID.
-      summary: String(issue.fields?.summary ?? '').replace(PATIENT_ID_IN_TEXT, maskPatientId),
+      summary: maskPatientIdsInText(String(issue.fields?.summary ?? ''), knownIds),
     })),
   };
 });

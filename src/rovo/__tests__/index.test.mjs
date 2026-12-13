@@ -158,6 +158,38 @@ describe('listCriticalCases', () => {
     });
   });
 
+  /** The summaries the action returns for the given Jira summaries. */
+  async function maskedSummaries(...summaries) {
+    jira.reset(() =>
+      reply({ issues: summaries.map((summary, i) => ({ key: `LAB-${i + 1}`, fields: { summary } })) })
+    );
+    const result = await listCriticalCases({}, context);
+    return result.data.issues.map((issue) => issue.summary);
+  }
+
+  it('masks the ID formats in the schema and sample data, even if never parsed', async () => {
+    assert.deepEqual(
+      await maskedSummaries('P-001', 'Labs for p-001.', 'PT-0000-001', '(PT-2026-004) follow-up', 'file_P-001_v2'),
+      ['****', 'Labs for ****.', 'PT-****-001', '(PT-****-004) follow-up', 'file_****_v2']
+    );
+  });
+
+  it('masks stored patient IDs of any format, across result pages', async () => {
+    for (const id of ['AAA', 'BBB', 'MRN.55+1', 'ward-7', 'ward-7-bed']) {
+      store.set(`patient:${id}`, ['LAB-1']);
+    }
+    assert.deepEqual(
+      await maskedSummaries('Review mrn.55+1 today', 'ward-7-bed and ward-7'),
+      ['Review **** today', 'ward-*-bed and ****']
+    );
+  });
+
+  it('leaves other text alone', async () => {
+    store.set('patient:P-1', ['LAB-1']);
+    const summaries = ['Sample S-0001 for LAB-3', 'STEP-100 and P-10', 'Repeat panel'];
+    assert.deepEqual(await maskedSummaries(...summaries), summaries);
+  });
+
   it('uses the given project key, or the one the user is viewing', async () => {
     await listCriticalCases({ projectKey: 'OPS' }, context);
     assert.match(sentJql(), /^project = "OPS" /);
