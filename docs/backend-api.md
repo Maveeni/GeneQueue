@@ -22,7 +22,7 @@ Every resolver below returns one of:
 
 In a Jira issue panel, get the issue key from `useProductContext()`: `context.extension.issue.key`.
 
-> **Current limitation:** the real parser isn't merged yet. `parseAttachment` still needs a non-empty `.csv` or `.json` attachment, but it ignores the contents and returns the same four synthetic rows for patient `PT-0000-001`.
+Lab files are parsed by `parseLab` in `src/utils/labParser.js`, which `src/resolvers/parserAdapter.js` re-exports. [schema.md](schema.md) describes the input columns and how each row is classified.
 
 ## parseAttachment
 

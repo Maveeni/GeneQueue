@@ -10,7 +10,11 @@ import { escalateCase, getLabVariances, listCriticalCases, maskPatientId } from 
 import { jira, reply } from './stubs/forge-api.mjs';
 import { store } from './stubs/forge-kvs.mjs';
 
-const context = { accountId: '712020:caller' };
+// The shape Forge passes to a Rovo action (not the resolver shape).
+const context = {
+  principal: { accountId: '712020:caller' },
+  installContext: 'ari:cloud:jira::site/test',
+};
 
 const row = (marker, status, value, extra = {}) => ({
   patientId: 'PT-0000-001',
@@ -158,6 +162,38 @@ describe('listCriticalCases', () => {
     });
   });
 
+  /** The summaries the action returns for the given Jira summaries. */
+  async function maskedSummaries(...summaries) {
+    jira.reset(() =>
+      reply({ issues: summaries.map((summary, i) => ({ key: `LAB-${i + 1}`, fields: { summary } })) })
+    );
+    const result = await listCriticalCases({}, context);
+    return result.data.issues.map((issue) => issue.summary);
+  }
+
+  it('masks the ID formats in the schema and sample data, even if never parsed', async () => {
+    assert.deepEqual(
+      await maskedSummaries('P-001', 'Labs for p-001.', 'PT-0000-001', '(PT-2026-004) follow-up', 'file_P-001_v2'),
+      ['****', 'Labs for ****.', 'PT-****-001', '(PT-****-004) follow-up', 'file_****_v2']
+    );
+  });
+
+  it('masks stored patient IDs of any format, across result pages', async () => {
+    for (const id of ['AAA', 'BBB', 'MRN.55+1', 'ward-7', 'ward-7-bed']) {
+      store.set(`patient:${id}`, ['LAB-1']);
+    }
+    assert.deepEqual(
+      await maskedSummaries('Review mrn.55+1 today', 'ward-7-bed and ward-7'),
+      ['Review **** today', 'ward-*-bed and ****']
+    );
+  });
+
+  it('leaves other text alone', async () => {
+    store.set('patient:P-1', ['LAB-1']);
+    const summaries = ['Sample S-0001 for LAB-3', 'STEP-100 and P-10', 'Repeat panel'];
+    assert.deepEqual(await maskedSummaries(...summaries), summaries);
+  });
+
   it('uses the given project key, or the one the user is viewing', async () => {
     await listCriticalCases({ projectKey: 'OPS' }, context);
     assert.match(sentJql(), /^project = "OPS" /);
@@ -196,7 +232,7 @@ describe('escalateCase', () => {
     });
 
     const comment = JSON.parse(jira.calls.find((call) => call.path.endsWith('/comment')).body);
-    assert.equal(comment.body.content[0].content[0].attrs.id, context.accountId);
+    assert.equal(comment.body.content[0].content[0].attrs.id, context.principal.accountId);
     assert.equal(
       comment.body.content[1].content[0].text,
       'Reason: Escalated via Rovo after user confirmation'
@@ -207,11 +243,24 @@ describe('escalateCase', () => {
     assert.equal(store.get(audit[0]).action, 'escalate');
   });
 
-  it('changes nothing without a signed-in user', async () => {
-    const result = await escalateCase({ issueKey: 'LAB-1' }, {});
+  it('records the caller from context.principal in the audit trail', async () => {
+    await escalateCase({ issueKey: 'LAB-1' }, context);
+
+    const audit = [...store.entries()].find(([key]) => key.startsWith('audit:LAB-1:'));
+    assert.equal(audit[1].accountId, '712020:caller');
+  });
+
+  it('changes nothing without a signed-in user, and logs only the field name', async (t) => {
+    const warn = t.mock.method(console, 'warn', () => {});
+    // An ID anywhere other than context.principal must not be trusted.
+    const payload = { issueKey: 'LAB-1', accountId: 'someone-else' };
+    const result = await escalateCase(payload, { accountId: 'someone-else' });
 
     assert.equal(result.error.code, 'INVALID_INPUT');
     assert.equal(jira.calls.length, 0);
+    const logged = warn.mock.calls.map((call) => call.arguments.join(' '));
+    assert.ok(logged.includes('[escalateCase] rejected field: accountId'));
+    assert.equal(logged.join().includes('someone-else'), false);
   });
 
   it('changes nothing when the issue is not parsed', async () => {

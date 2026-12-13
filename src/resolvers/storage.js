@@ -33,6 +33,25 @@ export async function addIssueToPatient(patientId, issueKey) {
   }
 }
 
+/** Every patient ID seen in any parsed lab file. Used to mask IDs in free text. */
+export async function listPatientIds() {
+  const prefix = 'patient:';
+  const patientIds = [];
+  let cursor;
+
+  do {
+    let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(100);
+    if (cursor) {
+      query = query.cursor(cursor);
+    }
+    const page = await query.getMany();
+    patientIds.push(...page.results.map((result) => result.key.slice(prefix.length)));
+    cursor = page.nextCursor;
+  } while (cursor);
+
+  return patientIds;
+}
+
 /**
  * Records who did what, and when.
  *

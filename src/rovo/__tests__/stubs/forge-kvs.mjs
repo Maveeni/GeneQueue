@@ -7,7 +7,26 @@ export const kvs = {
   set: async (key, value) => {
     store.set(key, value);
   },
+  query: () => makeQuery('', 0),
 };
 
-// storage.js imports this name. The Rovo actions never run a query.
-export const WhereConditions = {};
+// Pages hold two results, so tests exercise the cursor.
+const PAGE_SIZE = 2;
+
+function makeQuery(prefix, start) {
+  return {
+    where: (field, condition) => makeQuery(condition.beginsWith, start),
+    limit: () => makeQuery(prefix, start),
+    cursor: (after) => makeQuery(prefix, Number(after)),
+    getMany: async () => {
+      const keys = [...store.keys()].filter((key) => key.startsWith(prefix)).sort();
+      const end = start + PAGE_SIZE;
+      return {
+        results: keys.slice(start, end).map((key) => ({ key, value: store.get(key) })),
+        nextCursor: end < keys.length ? String(end) : undefined,
+      };
+    },
+  };
+}
+
+export const WhereConditions = { beginsWith: (value) => ({ beginsWith: value }) };

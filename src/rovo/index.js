@@ -4,7 +4,8 @@
  * A Rovo action is a plain function that receives (payload, context):
  *   payload          the action's inputs, plus payload.context when the user is
  *                    looking at a Jira issue or project
- *   context          who is calling: context.accountId
+ *   context          who is calling: context.principal.accountId
+ *                    (resolvers get context.accountId instead)
  *
  * Whatever a function returns is read by the AI agent and repeated to the user.
  * So nothing returned here may contain a patient ID, a name or a raw lab value.
@@ -15,6 +16,7 @@
 import { escalateCase as escalateStoredCase, getCase } from '../resolvers/cases';
 import { AppError, safeResolver } from '../resolvers/errors';
 import { searchIssues } from '../resolvers/jira';
+import { listPatientIds } from '../resolvers/storage';
 
 const DEFAULT_PROJECT_KEY = 'LAB';
 const ESCALATION_REASON = 'Escalated via Rovo after user confirmation';
@@ -23,8 +25,9 @@ const MAX_LISTED_CASES = 50;
 const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]+-[0-9]+$/;
 // The project key goes into a JQL query, so only real key characters are allowed.
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]{1,9}$/;
-// Text shaped like one of our patient IDs, such as PT-0000-001.
-const PATIENT_ID_IN_TEXT = /\bPT-[0-9]{4}-[0-9]{3,}\b/gi;
+// Text shaped like the patient IDs in docs/schema.md and sample-data/, such as
+// P-001 or PT-2026-001. This catches patients whose lab file was never parsed.
+const PATIENT_ID_SHAPE = 'PT?(?:-[0-9]{3,})+';
 
 /** Lower number = more urgent. Normal rows are not listed. */
 const URGENCY = { Critical: 0, Abnormal: 1 };
@@ -34,6 +37,22 @@ export function maskPatientId(patientId) {
   const match = /^([A-Za-z]+-)(.+)(.{3})$/.exec(String(patientId));
   // An ID in any other shape is hidden completely.
   return match ? `${match[1]}${match[2].replace(/[A-Za-z0-9]/g, '*')}${match[3]}` : '****';
+}
+
+/**
+ * Masks patient IDs inside free text. IDs we have stored are matched exactly,
+ * whatever their format; the shape above covers the rest.
+ */
+function maskPatientIdsInText(text, knownIds) {
+  const known = [...knownIds]
+    // Longest first, so an ID is not cut short by another that starts the same way.
+    .sort((a, b) => b.length - a.length)
+    .map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(
+    `(?<![A-Za-z0-9])(?:${[...known, PATIENT_ID_SHAPE].join('|')})(?![A-Za-z0-9])`,
+    'gi'
+  );
+  return text.replace(pattern, maskPatientId);
 }
 
 /** Says which way a marker is off, without revealing the value itself. */
@@ -70,9 +89,33 @@ function readIssueKey(payload) {
   return issueKey;
 }
 
+// Which input an error message is about. Only the field name is ever logged.
+const FIELD_IN_MESSAGE = [
+  ['issueKey', /issueKey/],
+  ['projectKey', /projectKey/],
+  ['accountId', /signed in/],
+  ['reviewerAccountId', /reviewer/i],
+  ['reason', /reason/i],
+];
+
+/** Logs which input was rejected, without logging what was in it. */
+function logRejectedField(name, error) {
+  if (error.code === 'INVALID_INPUT' || error.code === 'UNSAFE_REASON') {
+    const field = FIELD_IN_MESSAGE.find(([, pattern]) => pattern.test(error.message))?.[0];
+    console.warn(`[${name}] rejected field: ${field ?? 'unknown'}`);
+  }
+}
+
 /** Gives an action the same error handling as our resolvers. */
 const rovoAction = (name, fn) => (payload, context) =>
-  safeResolver(name, fn)({ payload, context });
+  safeResolver(name, async (request) => {
+    try {
+      return await fn(request);
+    } catch (error) {
+      logRejectedField(name, error);
+      throw error;
+    }
+  })({ payload, context });
 
 export const getLabVariances = rovoAction('getLabVariances', async ({ payload }) => {
   const issueKey = readIssueKey(payload);
@@ -121,13 +164,16 @@ export const listCriticalCases = rovoAction('listCriticalCases', async ({ payloa
     MAX_LISTED_CASES
   );
 
+  // If this fails, the action fails: better no list than an unmasked one.
+  const knownIds = await listPatientIds();
+
   return {
     projectKey,
     count: issues.length,
     issues: issues.map((issue) => ({
       key: issue.key,
       // People type summaries by hand, so hide anything shaped like a patient ID.
-      summary: String(issue.fields?.summary ?? '').replace(PATIENT_ID_IN_TEXT, maskPatientId),
+      summary: maskPatientIdsInText(String(issue.fields?.summary ?? ''), knownIds),
     })),
   };
 });
@@ -136,8 +182,9 @@ export const escalateCase = rovoAction('escalateCase', async ({ payload, context
   const issueKey = readIssueKey(payload);
   // The reviewer is whoever is chatting with the agent. That ID comes from Forge,
   // never from the agent's inputs.
+  const accountId = context?.principal?.accountId;
   return escalateStoredCase({
-    payload: { issueKey, reviewerAccountId: context?.accountId, reason: ESCALATION_REASON },
-    context,
+    payload: { issueKey, reviewerAccountId: accountId, reason: ESCALATION_REASON },
+    context: { accountId },
   });
 });
