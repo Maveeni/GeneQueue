@@ -12,6 +12,9 @@ import ForgeReconciler, {
   useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import ResultsTab from './resultsTab';
+import CompareTab from './compareTab';
+import AuditTab from './auditTab';
 
 const App = () => {
   const context = useProductContext();
@@ -29,7 +32,7 @@ const App = () => {
     invoke('getCase', { issueKey })
       .then((res) => {
         if (res?.ok) {
-          setLabCase(res.data); // null if not parsed yet
+          setLabCase(res.data);
         } else {
           setError(res?.error?.message || 'Failed to load case data.');
         }
@@ -68,19 +71,19 @@ const App = () => {
           </TabList>
 
           <TabPanel>
-            <Text>
-              {labCase
-                ? `Loaded case for ${issueKey} (${labCase.rows?.length || 0} rows).`
-                : 'Attach a .csv or .json lab file and click Parse (Step 2).'}
-            </Text>
+            <ResultsTab
+              issueKey={issueKey}
+              labCase={labCase}
+              onCaseUpdated={setLabCase}
+            />
           </TabPanel>
 
           <TabPanel>
-            <Text>Compare tab coming next (Step 4).</Text>
+            <CompareTab labCase={labCase} />
           </TabPanel>
 
           <TabPanel>
-            <Text>Audit tab coming next (Step 5).</Text>
+            <AuditTab issueKey={issueKey} />
           </TabPanel>
         </Tabs>
       )}
