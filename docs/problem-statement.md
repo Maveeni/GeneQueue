@@ -1,4 +1,4 @@
-# Problem Statement — MedTriage Ops (Multi-DNA & Clinical Lab Triage Hub)
+# Problem Statement — GeneQueue (Multi-DNA & Clinical Lab Triage Hub)
 
 ## The Problem
 Diagnostic laboratories, clinical genomics coordinators, and healthcare operations teams frequently manage incoming patient test cases inside Jira or Jira Service Management, yet lab and DNA panel results arrive as raw CSV or JSON spreadsheets. Technicians must manually scan rows for out-of-range quantitative biomarkers and unexpected genetic variants, compare follow-up samples by hand to identify longitudinal changes per patient, and copy-paste summaries to alert reviewing physicians.
@@ -9,4 +9,4 @@ This manual workflow creates three critical risks:
 3. **Accidental Patient Data (PII) Exposure:** Copy-pasting raw spreadsheets or patient identifiers into Jira ticket comments and notifications exposes sensitive genetic and clinical data across workspace logs.
 
 ## Our Solution
-**MedTriage Ops** brings automated Multi-DNA and clinical lab variance triage directly into the Jira Issue Panel, paired with a context-aware **Rovo Clinical Ops Assistant**. The moment a lab or DNA panel file is attached to a Jira ticket, MedTriage Ops evaluates every `numeric` and `genotype` marker against reference/critical thresholds and baseline alleles, automatically pins **Critical** variances to the top, highlights multi-sample diffs per patient, masks patient identifiers by default (`PT-****-001`), logs every access or escalation to a tamper-evident audit trail, and enables PII-safe physician escalation in one click.
+**GeneQueue** brings automated Multi-DNA and clinical lab variance triage directly into the Jira Issue Panel, paired with a context-aware **Rovo Clinical Ops Assistant**. The moment a lab or DNA panel file is attached to a Jira ticket, GeneQueue evaluates every `numeric` and `genotype` marker against reference/critical thresholds and baseline alleles, automatically pins **Critical** variances to the top, highlights multi-sample diffs per patient, masks patient identifiers by default (`PT-****-001`), logs every access or escalation to a tamper-evident audit trail, and enables PII-safe physician escalation in one click.

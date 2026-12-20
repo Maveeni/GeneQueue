@@ -124,7 +124,7 @@ export const getLabVariances = rovoAction('getLabVariances', async ({ payload })
   if (!labCase) {
     throw new AppError(
       'NOT_PARSED',
-      `${issueKey} hasn't been parsed yet. Open the issue's Mitz panel and parse the lab file first.`
+      `${issueKey} hasn't been parsed yet. Open the issue's GeneQueue panel and parse the lab file first.`
     );
   }
 

@@ -45,7 +45,7 @@ const App = () => {
     <Stack space="space.200">
       <SectionMessage appearance="information" title="Disclaimer — Not Medical Advice">
         <Text>
-          <Strong>MedTriage Ops</Strong> is an operational workflow, administrative
+          <Strong>GeneQueue</Strong> is an operational workflow, administrative
           prioritization, and decision-support tool built for clinical and diagnostic
           lab triage—it is <Strong>not</Strong> a medical or clinical diagnostic device.
           All automated urgency classifications, comparisons, and summaries require

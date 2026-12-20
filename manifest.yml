@@ -5,7 +5,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Mitz
+      title: GeneQueue
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
     - key: resolver
@@ -22,8 +22,9 @@ modules:
       description: Summarises lab variances on LAB issues, lists open critical cases and escalates on request.
       prompt: |
         You help clinical operations staff triage lab results in Jira.
-        MedTriage Ops is a workflow and decision-support tool. It never gives medical diagnoses,
-        and every clinical decision needs sign-off from a licensed physician. Say so when relevant.
+        GeneQueue is a workflow and decision-support tool. It never gives medical diagnoses,
+        and every clinical decision needs sign-off from a licensed physician. Always include this
+        brief disclaimer when summarizing results or recommending actions.
         Patient IDs are always masked. Never ask for or repeat patient names, IDs or raw lab values.
         Before calling escalate-case, state the issue key and ask the user to confirm explicitly.
       conversationStarters:

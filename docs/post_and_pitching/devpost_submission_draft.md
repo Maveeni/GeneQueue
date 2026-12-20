@@ -1,6 +1,6 @@
 
 
-## MedTriage Ops
+## GeneQueue
 
 
 
@@ -17,13 +17,13 @@ That leaves lab technicians stuck in a slow, error-prone loop:
 2. Compare follow-up blood draws across separate files just to tell if a patient is getting better or worse.
 3. Manually bump ticket priorities and paste results into comments, costing precious minutes on life-threatening values while risking accidental leaks of Protected Health Information (PHI/PII) in Jira email notifications.
 
-We built **MedTriage Ops** so teams never have to leave Jira, or compromise patient privacy, to spot a critical result.
+We built **GeneQueue** so teams never have to leave Jira, or compromise patient privacy, to spot a critical result.
 
 ---
 
 ## What It Does 
 
-**MedTriage Ops** brings an automated clinical lab triage hub directly into the **Jira Issue Panel**, backed by a safety-guarded **Rovo Clinical Ops Assistant**:
+**GeneQueue** brings an automated clinical lab triage hub directly into the **Jira Issue Panel**, backed by a safety-guarded **Rovo Clinical Ops Assistant**:
 
 * **Instant CSV & JSON Triage (`Results` Tab):** Automatically reads the latest `.csv` or `.json` lab attachment on a Jira ticket, checks every numeric marker and genetic allele against reference and critical thresholds, and sorts findings by clinical urgency: **Critical** (Red) -> **Abnormal** (Yellow) -> **Normal** (Green).
 * **Side-by-Side Sample Comparison (`Compare` Tab):** Compares follow-up draws for the same patient to calculate exact numeric shifts and flag markers that **worsened**, **improved**, or crossed critical limits.
@@ -35,7 +35,7 @@ We built **MedTriage Ops** so teams never have to leave Jira, or compromise pati
 
 ## How We Built It (Atlassian Forge Architecture)
 
-MedTriage Ops runs **100% on Atlassian Forge** with zero external servers or third-party data egress:
+GeneQueue runs **100% on Atlassian Forge** with zero external servers or third-party data egress:
 
 * **Forge UI Kit (`@forge/react`):** Powers a native Jira Issue Panel (`jira:issuePanel`) with color-coded severity lozenges, `Results` / `Compare` / `Audit` tabs, PII masking toggles, an escalation user picker, and clear empty/error states (`EMPTY_FILE`, `PARSE_FAILED`).
 * **Deterministic Variance Engine (`src/utils/labParser.js`):** Pure JavaScript parser and diff engine that evaluates both numeric biomarkers and genotype variants through a unified 12-column `.csv` and `.json` schema.
@@ -63,14 +63,14 @@ MedTriage Ops runs **100% on Atlassian Forge** with zero external servers or thi
 
 ---
 
-## What's Next for MedTriage Ops
+## What's Next for GeneQueue
 
 * **HL7 FHIR & LIS Webhook Ingestion:** Connect directly to Laboratory Information Systems so structured `DiagnosticReport` payloads automatically create and populate Jira tickets.
 * **Department-Specific Clinical Rule Packs:** Add a Forge Admin Page where hospital leads can tailor critical thresholds for specialized units like Oncology, Hematology, or Pharmacogenomics.
 * **Automated SLA Escalation Timers:** Use scheduled Forge triggers to alert on-call leads if a `critical-result` ticket goes unacknowledged past a set clinical SLA window.
 
 ---
-> **Clinical Safety & Synthetic Data Disclaimer:** MedTriage Ops is a workflow and clinical decision-support tool, not a medical diagnostic device. It never issues final clinical diagnoses—all summaries, triage flags, and escalations require licensed physician review and sign-off. All hackathon testing, screenshots, and video demonstrations use 100% synthetic, fictional patient data.
+> **Clinical Safety & Synthetic Data Disclaimer:** GeneQueue is a workflow and clinical decision-support tool, not a medical diagnostic device. It never issues final clinical diagnoses—all summaries, triage flags, and escalations require licensed physician review and sign-off. All hackathon testing, screenshots, and video demonstrations use 100% synthetic, fictional patient data.
 
 ---
 
@@ -83,4 +83,4 @@ Built with: `atlassian-forge`
 
 
 # Try it out
-[MedTriage Ops GitHub Repository](https://github.com/Maveeni/PLM-Codegeist_2026-Temporary-Name-)
+[GeneQueue GitHub Repository](https://github.com/Maveeni/PLM-Codegeist_2026-Temporary-Name-)

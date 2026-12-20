@@ -1,18 +1,18 @@
-# MedTriage Ops
+# GeneQueue
 
 **Clinical Lab Triage & Variance Analysis Hub for Jira + Rovo**  
 *Built 100% on Atlassian Forge for Atlassian Codegeist 2026 — Apps for Specialized Industries & Best Agents (Rovo)*
 
-> **Clinical Safety & Privacy Disclaimer:** MedTriage Ops is a clinical operations workflow and decision-support tool, **not** a medical diagnostic device. It never issues final clinical diagnoses—all summaries, classifications, and escalations require licensed physician review and sign-off. All sample datasets and demonstrations use **100% synthetic, fictional patient data**.  
+> **Clinical Safety & Privacy Disclaimer:** GeneQueue is a clinical operations workflow and decision-support tool, **not** a medical diagnostic device. It never issues final clinical diagnoses—all summaries, classifications, and escalations require licensed physician review and sign-off. All sample datasets and demonstrations use **100% synthetic, fictional patient data**.  
 > Read the full [Clinical Safety & Privacy Disclaimer](./docs/disclaimer.md).
 
 ---
 
-## What Is MedTriage Ops?
+## What Is GeneQueue?
 
 Clinical diagnostic laboratories frequently track patient test panels inside Jira or Jira Service Management, where results arrive as raw `.csv` or `.json` spreadsheets. Technicians must manually scan rows for out-of-range biomarkers, compare follow-up draws by hand, and copy-paste summaries to alert physicians—slowing down urgent cases and risking accidental patient data (PII) exposure in ticket comments.
 
-**MedTriage Ops** brings automated lab triage directly into the **Jira Issue Panel** and pairs it with a context-aware **Rovo Clinical Ops Assistant**:
+**GeneQueue** brings automated lab triage directly into the **Jira Issue Panel** and pairs it with a context-aware **Rovo Clinical Ops Assistant**:
 - **Auto-Sort Results Tab:** Parses the newest attached `.csv` or `.json` lab panel on an issue, evaluates numeric thresholds (`refLow`/`refHigh`, `critLow`/`critHigh`) and genotype expectations (`Wild-Type`), and pins **Critical** results to the top in red, followed by **Abnormal** (yellow) and **Normal** (green).
 - **Multi-Sample Compare Tab:** Looks up a patient's parsed history across Jira tickets the user can access and diffs sequential draws to highlight numeric deltas and severity shifts (`worsened`, `improved`, `unchanged`, `new`, `removed`).
 - **Privacy-First PII Masking:** Masks patient identifiers by default (e.g., `PT-****-001`) with an explicit **Unmask** toggle that logs to storage before revealing the full ID.
@@ -35,10 +35,10 @@ Clinical diagnostic laboratories frequently track patient test panels inside Jir
 ## Installation & Setup (Judges & Evaluators)
 
 ### Option A: One-Click Install Link (Production Build)
-1. Click the **MedTriage Ops Install Link** provided on the Devpost submission page.
+1. Click the **GeneQueue Install Link** provided on the Devpost submission page.
 2. Select your target Atlassian Cloud site (with **Jira** enabled) and click **Accept** to grant the required Forge scopes (`storage:app`, `read:jira-work`, `write:jira-work`, `read:jira-user`).
 3. Navigate to any Jira project (recommended project key: **`LAB`**, with the **Priority** field enabled on the `Task` layout and default priority set to `Medium`) and open any work item.
-4. Click the **Apps** icon beneath the issue summary and open **MedTriage Ops** (or **Mitz** in development).
+4. Click the **Apps** icon beneath the issue summary and open **GeneQueue**.
 
 ### Option B: Local Developer Deployment (Atlassian Forge CLI)
 1. **Prerequisites:** Node.js 20+, `@forge/cli` installed globally (`npm install -g @forge/cli`), and an active Atlassian Developer account (`forge login`).
@@ -72,7 +72,7 @@ All synthetic test files are located in [`sample-data/`](./sample-data) and foll
 ### 1. Single-Sample Critical Triage (`.csv` or `.json`)
 1. Create a Jira ticket (e.g., `LAB-1`) with Priority set to `Medium`.
 2. Attach [`sample-data/patient_001_critical.csv`](./sample-data/patient_001_critical.csv) (or test JSON parsing with [`sample-data/patient_json_try.json`](./sample-data/patient_json_try.json)).
-3. Open the **MedTriage Ops** issue panel and click **Parse Lab File**.
+3. Open the **GeneQueue** issue panel and click **Parse Lab File**.
 4. **Verify Results Tab:** Confirm 7 rows appear sorted by severity—**Critical** (`Potassium`, `Hemoglobin`) in red at the top, **Abnormal** (`MTHFR_C677T`, `BRCA1`, `Glucose`) in yellow, and **Normal** (`CYP2D6`, `WBC`) in green.
 5. **Verify PII Masking & Audit Log:** Confirm the Patient ID displays masked (`PT-****-001`). Click **Unmask** to reveal `PT-2026-001`, then switch to the **Audit** tab (click **Refresh**) to verify timestamped entries for both `parse` and `unmask`.
 
@@ -91,7 +91,7 @@ Each Jira ticket stores one parsed draw, and **Compare** diffs sequential ticket
 
 ### 4. PII-Safe Physician Escalation
 1. On a parsed critical ticket (e.g., `LAB-1`), click **Escalate Critical Case** and select a reviewing physician.
-2. *(Optional PII Blocker Test)* Try typing a patient ID or numeric lab value (e.g., `Potassium 6.4 for PT-2026-001`) into the reason field—MedTriage Ops blocks it with `UNSAFE_REASON`.
+2. *(Optional PII Blocker Test)* Try typing a patient ID or numeric lab value (e.g., `Potassium 6.4 for PT-2026-001`) into the reason field—GeneQueue blocks it with `UNSAFE_REASON`.
 3. Enter a clean operational reason (e.g., *"Urgent physician sign-off requested"*) and click **Confirm Escalation**.
 4. Refresh Jira and confirm **Priority** rose to **High**, the **`critical-result`** label was added, an `escalate` entry was logged in the **Audit** tab, and a comment `@mentioned` the reviewer with **only** the Case ID, Critical marker count, and safe reason.
 

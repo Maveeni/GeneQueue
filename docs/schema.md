@@ -1,4 +1,4 @@
-# MedTriage Ops — Shared Lab Data Schema
+# GeneQueue — Shared Lab Data Schema
 
 ## 1. Parser Entry Point (`src/utils/labParser.js`)
 - `parseLab(text: string): LabRow[]` — Accepts raw `.csv` or `.json` file text, validates rows, classifies severity, and returns rows sorted `Critical` -> `Abnormal` -> `Normal`.
