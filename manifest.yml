@@ -6,7 +6,7 @@ modules:
         function: resolver
       render: native
       title: GeneQueue
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:assets;genequeue-icon.png
   function:
     - key: resolver
       handler: index.handler
@@ -70,6 +70,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: assets
+    path: assets
 app:
   runtime:
     name: nodejs24.x
