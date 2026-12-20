@@ -83,4 +83,4 @@ Built with: `atlassian-forge`
 
 
 # Try it out
-[GeneQueue GitHub Repository](https://github.com/Maveeni/PLM-Codegeist_2026-Temporary-Name-)
+[GeneQueue GitHub Repository](https://github.com/Maveeni/GeneQueue)

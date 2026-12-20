@@ -115,7 +115,7 @@ Use the `logs` command to get app logs to troubleshoot an error in a deployed ap
 - **Hackathon:** Atlassian Codegeist 2026 (Target Submit: Dec 21, 2026, 8:00 PM PHT; Feature Freeze: Dec 19, 10:00 PM PHT)
 - **Category:** Apps for Specialized Industries
 - **Bonus Track:** Best Agents (Atlassian Rovo)
-- **GitHub Repo:** `https://github.com/Maveeni/PLM-Codegeist_2026-Temporary-Name-`
+- **GitHub Repo:** `https://github.com/Maveeni/GeneQueue`
 - **Shared Demo Jira Site:** `https://one-atlas-isgm.atlassian.net` (Space: `LAB`)
 - **Developer Space:** `cgeist-PLM-2026`
 

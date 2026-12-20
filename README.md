@@ -44,8 +44,8 @@ Clinical diagnostic laboratories frequently track patient test panels inside Jir
 1. **Prerequisites:** Node.js 20+, `@forge/cli` installed globally (`npm install -g @forge/cli`), and an active Atlassian Developer account (`forge login`).
 2. **Clone & Install Dependencies:**
    ```bash
-   git clone https://github.com/Maveeni/PLM-Codegeist_2026-Temporary-Name-.git
-   cd PLM-Codegeist_2026-Temporary-Name-
+   git clone https://github.com/Maveeni/GeneQueue.git
+   cd GeneQueue
    npm install
    ```
 3. **Register (for your own Atlassian site), Deploy & Install:**
