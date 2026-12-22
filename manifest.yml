@@ -17,7 +17,7 @@ modules:
     - key: rovo-escalate
       handler: rovo/index.escalateCase
   rovo:agent:
-    - key: clinical-ops-assistant
+    - key: genequeue-ops-assistant
       name: GeneQueue Ops Assistant
       icon: resource:assets;genequeue-icon.png
       description: Summarises lab variances on LAB issues, lists open critical cases and escalates on request.

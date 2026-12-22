@@ -27,7 +27,7 @@ Clinical diagnostic laboratories frequently track patient test panels inside Jir
 - **Frontend (`src/frontend/`):** Forge UI Kit (`@forge/react`) Issue Panel with **Results**, **Compare**, and **Audit** tabs plus **Escalate Critical Case** modal.
 - **Parser & Diff Engine (`src/utils/labParser.js`):** Pure JavaScript CSV/JSON parser, threshold/genotype evaluator, urgency sorter, and `diffSamples()` comparator ([`docs/schema.md`](./docs/schema.md)).
 - **Backend & Storage (`src/resolvers/`):** `.asUser()` Jira REST API v3 resolvers and `@forge/kvs` storage ([`docs/backend-api.md`](./docs/backend-api.md)).
-- **Rovo AI (`src/rovo/`):** `rovo:agent` (`clinical-ops-assistant`) and 3 Forge actions (`get-lab-variances`, `list-critical-cases`, `escalate-case`) with offline unit tests (`src/rovo/__tests__/`).
+- **Rovo AI (`src/rovo/`):** `rovo:agent` (`genequeue-ops-assistant`) and 3 Forge actions (`get-lab-variances`, `list-critical-cases`, `escalate-case`) with offline unit tests (`src/rovo/__tests__/`).
 - **Synthetic Datasets (`sample-data/`):** 100% fictional CSV and JSON lab files for testing.
 
 ---
