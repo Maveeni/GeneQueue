@@ -18,7 +18,8 @@ modules:
       handler: rovo/index.escalateCase
   rovo:agent:
     - key: clinical-ops-assistant
-      name: Rovo Clinical Ops Assistant
+      name: GeneQueue Ops Assistant
+      icon: resource:assets;genequeue-icon.png
       description: Summarises lab variances on LAB issues, lists open critical cases and escalates on request.
       prompt: |
         You help clinical operations staff triage lab results in Jira.

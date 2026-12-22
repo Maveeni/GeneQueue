@@ -12,13 +12,13 @@
 
 Clinical diagnostic laboratories frequently track patient test panels inside Jira or Jira Service Management, where results arrive as raw `.csv` or `.json` spreadsheets. Technicians must manually scan rows for out-of-range biomarkers, compare follow-up draws by hand, and copy-paste summaries to alert physicians—slowing down urgent cases and risking accidental patient data (PII) exposure in ticket comments.
 
-**GeneQueue** brings automated lab triage directly into the **Jira Issue Panel** and pairs it with a context-aware **Rovo Clinical Ops Assistant**:
+**GeneQueue** brings automated lab triage directly into the **Jira Issue Panel** and pairs it with a context-aware **GeneQueue Ops Assistant**:
 - **Auto-Sort Results Tab:** Parses the newest attached `.csv` or `.json` lab panel on an issue, evaluates numeric thresholds (`refLow`/`refHigh`, `critLow`/`critHigh`) and genotype expectations (`Wild-Type`), and pins **Critical** results to the top in red, followed by **Abnormal** (yellow) and **Normal** (green).
 - **Multi-Sample Compare Tab:** Looks up a patient's parsed history across Jira tickets the user can access and diffs sequential draws to highlight numeric deltas and severity shifts (`worsened`, `improved`, `unchanged`, `new`, `removed`).
 - **Privacy-First PII Masking:** Masks patient identifiers by default (e.g., `PT-****-001`) with an explicit **Unmask** toggle that logs to storage before revealing the full ID.
 - **Tamper-Evident Audit Trail (`@forge/kvs`):** Logs who parsed a file, unmasked a patient ID, or triggered an escalation, with timestamps.
 - **PII-Safe Physician Escalation:** Blocks escalation reasons that repeat patient IDs, sample IDs, or lab values (`UNSAFE_REASON`), raises ticket priority to `High` (without downgrading higher priorities), adds the `critical-result` label, and posts an `@mention` alert containing **only** the Case ID, Critical marker count, and safe reason—never raw DNA variants or patient names.
-- **Rovo Clinical Ops Assistant:** Answers natural-language triage queries using live Forge actions (`get-lab-variances`, `list-critical-cases`, and confirmation-gated `escalate-case`) with masked patient IDs, no raw values, and built-in clinical safety disclaimers.
+- **GeneQueue Ops Assistant:** Answers natural-language triage queries using live Forge actions (`get-lab-variances`, `list-critical-cases`, and confirmation-gated `escalate-case`) with masked patient IDs, no raw values, and built-in clinical safety disclaimers.
 
 ---
 
@@ -95,8 +95,8 @@ Each Jira ticket stores one parsed draw, and **Compare** diffs sequential ticket
 3. Enter a clean operational reason (e.g., *"Urgent physician sign-off requested"*) and click **Confirm Escalation**.
 4. Refresh Jira and confirm **Priority** rose to **High**, the **`critical-result`** label was added, an `escalate` entry was logged in the **Audit** tab, and a comment `@mentioned` the reviewer with **only** the Case ID, Critical marker count, and safe reason.
 
-### 5. Rovo Clinical Ops Assistant
-1. Click **Ask Rovo** in the top Jira navigation bar → click **`Rovo ⌄`** → select **`Rovo Clinical Ops Assistant`**.
+### 5. GeneQueue Ops Assistant
+1. Click **Ask Rovo** in the top Jira navigation bar → click **`Rovo ⌄`** → select **`GeneQueue Ops Assistant`**.
 2. Ask: *"What are the lab variances on LAB-1?"*
    - Rovo invokes `get-lab-variances` and returns masked patient IDs and direction-only summaries (no raw values or DNA sequences).
 3. Ask: *"Which LAB cases have open critical results?"*
